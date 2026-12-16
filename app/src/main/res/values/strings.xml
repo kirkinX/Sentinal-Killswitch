@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="admin_description">Permiso de seguridad para ejecutar el borrado criptográfico de emergencia.</string>
+</resources>
