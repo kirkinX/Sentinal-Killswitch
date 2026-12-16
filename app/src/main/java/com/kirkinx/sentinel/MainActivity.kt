@@ -2,89 +2,351 @@ package com.kirkinx.sentinel
 
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.widget.Button
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var wipeEngine: WipeEngine
-    private lateinit var statusText: TextView
-    private lateinit var pinInput: EditText
+    private lateinit var statusDot: View
+    private lateinit var statusLabel: TextView
+    private var onboardingChecked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         wipeEngine = WipeEngine(this)
+        window.statusBarColor = Color.parseColor("#121316")
+        setContentView(buildMainLayout())
+    }
 
-        val layout = LinearLayout(this).apply {
+    override fun onResume() {
+        super.onResume()
+        updateStatusBadge()
+        if (!onboardingChecked) {
+            onboardingChecked = true
+            runOnboardingIfNeeded()
+        }
+    }
+
+    private fun buildMainLayout(): View {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(64, 96, 64, 64)
+            setBackgroundColor(Color.parseColor("#121316"))
+            setPadding(24.dp(), 20.dp(), 24.dp(), 32.dp())
         }
 
-        val modeBanner = TextView(this).apply {
-            text = if (WipeEngine.DRY_RUN) {
-                "MODO SIMULACIÓN ACTIVO (SEGURO)"
-            } else {
-                "PELIGRO: BORRADO REAL ACTIVO"
+        // Barra superior: título + engranaje de ajustes
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val title = TextView(this).apply {
+            text = "Sentinel"
+            setTextColor(Color.parseColor("#F1F3F5"))
+            textSize = 22f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val settingsBtn = TextView(this).apply {
+            text = "⚙"
+            setTextColor(Color.parseColor("#9AA0A6"))
+            textSize = 24f
+            setPadding(12.dp(), 4.dp(), 4.dp(), 4.dp())
+            setOnClickListener { showSettingsMenu() }
+        }
+
+        header.addView(title)
+        header.addView(settingsBtn)
+        root.addView(header)
+
+        // Cápsula de estado (Protección activa / Pendiente)
+        val badgeContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(16.dp(), 8.dp(), 18.dp(), 8.dp())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 50.dp().toFloat()
+                setColor(Color.parseColor("#1E2229"))
+                setStroke(1.dp(), Color.parseColor("#2E3440"))
             }
-            setTextColor(if (WipeEngine.DRY_RUN) Color.parseColor("#2E7D32") else Color.RED)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = 28.dp()
+            }
+            setOnClickListener { runOnboardingIfNeeded() }
+        }
+
+        statusDot = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(9.dp(), 9.dp()).apply {
+                marginEnd = 10.dp()
+            }
+        }
+
+        statusLabel = TextView(this).apply {
             textSize = 14f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
 
-        statusText = TextView(this).apply {
-            text = "Estado: Esperando configuración"
+        badgeContainer.addView(statusDot)
+        badgeContainer.addView(statusLabel)
+        root.addView(badgeContainer)
+
+        // Contenedor central con el botón circular táctil
+        val centerArea = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+
+        val outerRing = FrameLayout(this).apply {
+            val size = 236.dp()
+            layoutParams = LinearLayout.LayoutParams(size, size)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.TRANSPARENT)
+                setStroke(3.dp(), Color.parseColor("#FF9800"))
+            }
+            setPadding(14.dp(), 14.dp(), 14.dp(), 14.dp())
+        }
+
+        val innerCircle = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#21252D"))
+                setStroke(1.dp(), Color.parseColor("#343B47"))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { handleEmergencyButtonClick() }
+        }
+
+        val shieldIcon = ShieldPowerView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(62.dp(), 62.dp()).apply {
+                bottomMargin = 14.dp()
+            }
+        }
+
+        val emergencyText = TextView(this).apply {
+            text = "EMERGENCIA"
+            setTextColor(Color.parseColor("#F1F3F5"))
             textSize = 18f
-            setPadding(0, 32, 0, 32)
+            letterSpacing = 0.12f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
 
-        pinInput = EditText(this).apply {
-            hint = "Ingresa tu PIN (mín. 4 dígitos)"
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER or
-                    android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        innerCircle.addView(shieldIcon)
+        innerCircle.addView(emergencyText)
+        outerRing.addView(innerCircle)
+        centerArea.addView(outerRing)
+
+        // Textos inferiores informativos
+        val helperText = TextView(this).apply {
+            text = "Toca para ingresar código de seguridad"
+            setTextColor(Color.parseColor("#9AA0A6"))
+            textSize = 14f
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 32.dp() }
         }
 
-        val btnSavePin = Button(this).apply {
-            text = "1. Guardar / Cambiar PIN Secreto"
-            setOnClickListener {
-                val pin = pinInput.text.toString()
+        val subBadge = TextView(this).apply {
+            text = if (WipeEngine.DRY_RUN) {
+                "Modo simulación seguro • Doble confirmación"
+            } else {
+                "Doble confirmación requerida"
+            }
+            setTextColor(Color.parseColor("#8A9099"))
+            textSize = 12f
+            setPadding(16.dp(), 6.dp(), 16.dp(), 6.dp())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 20.dp().toFloat()
+                setColor(Color.parseColor("#1B1E24"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 12.dp() }
+        }
+
+        centerArea.addView(helperText)
+        centerArea.addView(subBadge)
+        root.addView(centerArea)
+
+        return root
+    }
+
+    private fun updateStatusBadge() {
+        val ready = wipeEngine.isAdminActive() && wipeEngine.hasConfiguredPin()
+        val dotColor = if (ready) Color.parseColor("#4CAF50") else Color.parseColor("#FF9800")
+        statusDot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(dotColor)
+        }
+        statusLabel.setTextColor(if (ready) Color.parseColor("#81C784") else Color.parseColor("#FFB74D"))
+        statusLabel.text = when {
+            !wipeEngine.isAdminActive() -> "Falta permiso de administrador"
+            !wipeEngine.hasConfiguredPin() -> "Falta configurar PIN"
+            else -> "Protección activa"
+        }
+    }
+
+    private fun runOnboardingIfNeeded() {
+        when {
+            !wipeEngine.isAdminActive() -> showAdminOnboardingDialog()
+            !wipeEngine.hasConfiguredPin() -> showSetPinDialog(isFirstSetup = true)
+        }
+    }
+
+    private fun showAdminOnboardingDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Paso 1: Permiso de seguridad")
+            .setMessage("Para que Sentinel pueda proteger tus datos en una emergencia, necesita permiso de Administrador del dispositivo.")
+            .setCancelable(false)
+            .setPositiveButton("Autorizar ahora") { _, _ ->
+                onboardingChecked = false
+                requestAdminPrivileges()
+            }
+            .setNegativeButton("Más tarde", null)
+            .show()
+    }
+
+    private fun showSetPinDialog(isFirstSetup: Boolean) {
+        val input = createPinEditText("Mínimo 4 dígitos")
+        val container = wrapDialogInput(input)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (isFirstSetup) "Paso 2: Crea tu PIN secreto" else "Cambiar PIN secreto")
+            .setMessage("Este código se guarda cifrado (SHA-256) y se pedirá dos veces para activar el borrado.")
+            .setView(container)
+            .setCancelable(!isFirstSetup)
+            .setPositiveButton("Guardar PIN") { _, _ ->
+                val pin = input.text.toString()
                 if (pin.length >= 4) {
                     wipeEngine.setPanicPin(pin)
-                    pinInput.text.clear()
-                    statusText.setTextColor(Color.DKGRAY)
-                    statusText.text = "PIN guardado (Hash SHA-256). Ahora activa el permiso."
+                    updateStatusBadge()
+                    Toast.makeText(this, "PIN guardado correctamente", Toast.LENGTH_SHORT).show()
                 } else {
-                    statusText.text = "El PIN debe tener al menos 4 dígitos."
+                    Toast.makeText(this, "El PIN debe tener al menos 4 dígitos", Toast.LENGTH_SHORT).show()
+                    if (isFirstSetup) showSetPinDialog(true)
                 }
             }
-        }
-
-        val btnGrantAdmin = Button(this).apply {
-            text = "2. Activar Permiso de Administrador"
-            setOnClickListener { requestAdminPrivileges() }
-        }
-
-        val btnTrigger = Button(this).apply {
-            text = "3. Ejecutar / Verificar Código"
-            setOnClickListener {
-                val attempt = pinInput.text.toString()
-                pinInput.text.clear()
-                handleEvaluation(wipeEngine.evaluateInput(attempt))
+            .apply {
+                if (!isFirstSetup) setNegativeButton("Cancelar", null)
             }
+            .show()
+    }
+
+    private fun handleEmergencyButtonClick() {
+        when {
+            !wipeEngine.isAdminActive() -> showAdminOnboardingDialog()
+            !wipeEngine.hasConfiguredPin() -> showSetPinDialog(isFirstSetup = true)
+            else -> showVerifyPinDialog(step = 1)
+        }
+    }
+
+    private fun showVerifyPinDialog(step: Int) {
+        val input = createPinEditText("Ingresa tu PIN")
+        val container = wrapDialogInput(input)
+
+        val title = if (step == 1) "Verificación (1 de 2)" else "Confirmación final (2 de 2)"
+        val message = if (step == 1) {
+            "Ingresa tu PIN de emergencia para iniciar."
+        } else {
+            "Ingresa tu PIN nuevamente para ejecutar el protocolo."
         }
 
-        layout.addView(modeBanner)
-        layout.addView(statusText)
-        layout.addView(pinInput)
-        layout.addView(btnSavePin)
-        layout.addView(btnGrantAdmin)
-        layout.addView(btnTrigger)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setView(container)
+            .setPositiveButton(if (step == 1) "Siguiente" else "Ejecutar") { _, _ ->
+                val attempt = input.text.toString()
+                when (wipeEngine.evaluateInput(attempt)) {
+                    WipeEngine.WipeStatus.FIRST_MATCH_CONFIRMED -> showVerifyPinDialog(step = 2)
+                    WipeEngine.WipeStatus.INVALID_PIN ->
+                        Toast.makeText(this, "Código incorrecto. Operación cancelada.", Toast.LENGTH_SHORT).show()
+                    WipeEngine.WipeStatus.SIMULATED_WIPE_TRIGGERED ->
+                        MaterialAlertDialogBuilder(this)
+                            .setTitle("Simulación completada")
+                            .setMessage("El protocolo de borrado se ejecutó correctamente en modo seguro (DRY_RUN). No se eliminó ningún dato.")
+                            .setPositiveButton("Entendido", null)
+                            .show()
+                    WipeEngine.WipeStatus.REAL_WIPE_TRIGGERED ->
+                        Toast.makeText(this, "Ejecutando borrado criptográfico...", Toast.LENGTH_LONG).show()
+                    else -> updateStatusBadge()
+                }
+            }
+            .setNegativeButton("Cancelar") { _, _ ->
+                wipeEngine.evaluateInput("") // Reinicia el contador si cancela en el paso 2
+            }
+            .setOnCancelListener {
+                wipeEngine.evaluateInput("")
+            }
+            .show()
+    }
 
-        setContentView(layout)
+    private fun showSettingsMenu() {
+        val options = arrayOf(
+            "Cambiar PIN secreto",
+            "Verificar permiso de administrador"
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Ajustes de Sentinel")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showSetPinDialog(isFirstSetup = false)
+                    1 -> {
+                        if (wipeEngine.isAdminActive()) {
+                            Toast.makeText(this, "El permiso de administrador ya está activo", Toast.LENGTH_SHORT).show()
+                        } else {
+                            onboardingChecked = false
+                            requestAdminPrivileges()
+                        }
+                    }
+                }
+            }
+            .show()
     }
 
     private fun requestAdminPrivileges() {
@@ -99,26 +361,58 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun handleEvaluation(status: WipeEngine.WipeStatus) {
-        when (status) {
-            WipeEngine.WipeStatus.NOT_CONFIGURED ->
-                statusText.text = "Primero configura un PIN con el botón 1."
-            WipeEngine.WipeStatus.INVALID_PIN -> {
-                statusText.setTextColor(Color.DKGRAY)
-                statusText.text = "Código incorrecto. Contador reiniciado."
-            }
-            WipeEngine.WipeStatus.FIRST_MATCH_CONFIRMED -> {
-                statusText.setTextColor(Color.parseColor("#EF6C00"))
-                statusText.text = "1/2 Confirmado. Ingresa el PIN de nuevo para ejecutar."
-            }
-            WipeEngine.WipeStatus.ERROR_NO_ADMIN ->
-                statusText.text = "Error: Primero activa el permiso con el botón 2."
-            WipeEngine.WipeStatus.SIMULATED_WIPE_TRIGGERED -> {
-                statusText.setTextColor(Color.RED)
-                statusText.text = "[SIMULACIÓN] ¡PROTOCOLO DE BORRADO EJECUTADO!"
-            }
-            WipeEngine.WipeStatus.REAL_WIPE_TRIGGERED ->
-                statusText.text = "Destruyendo llaves criptográficas..."
+    private fun createPinEditText(hintText: String): EditText {
+        return EditText(this).apply {
+            hint = hintText
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            textSize = 18f
+        }
+    }
+
+    private fun wrapDialogInput(editText: EditText): FrameLayout {
+        return FrameLayout(this).apply {
+            setPadding(24.dp(), 12.dp(), 24.dp(), 4.dp())
+            addView(editText)
+        }
+    }
+
+    private fun Int.dp(): Int = (this * resources.displayMetrics.density).toInt()
+
+    // Ícono vectorial limpio (escudo + símbolo de encendido) dibujado en pantalla
+    private class ShieldPowerView(context: Context) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F1F3F5")
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val shieldPath = Path()
+        private val arcRect = RectF()
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            paint.strokeWidth = w * 0.065f
+
+            // Contorno del escudo
+            shieldPath.reset()
+            shieldPath.moveTo(w * 0.50f, h * 0.08f)
+            shieldPath.lineTo(w * 0.86f, h * 0.22f)
+            shieldPath.lineTo(w * 0.86f, h * 0.52f)
+            shieldPath.quadTo(w * 0.86f, h * 0.80f, w * 0.50f, h * 0.94f)
+            shieldPath.quadTo(w * 0.14f, h * 0.80f, w * 0.14f, h * 0.52f)
+            shieldPath.lineTo(w * 0.14f, h * 0.22f)
+            shieldPath.close()
+            canvas.drawPath(shieldPath, paint)
+
+            // Símbolo de encendido dentro del escudo
+            val cx = w * 0.50f
+            val cy = h * 0.53f
+            val r = w * 0.17f
+            arcRect.set(cx - r, cy - r, cx + r, cy + r)
+            canvas.drawArc(arcRect, -55f, 290f, false, paint)
+            canvas.drawLine(cx, cy - r * 1.15f, cx, cy - r * 0.15f, paint)
         }
     }
 }
