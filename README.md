@@ -21,7 +21,12 @@ The repository compiles **two independent variants** from a single unified codeb
 ## Installation & Usage
 
 ### 1. Download
-Download the `.apk` for your preferred variant (`Sentinel-Direct` or `Sentinel-Calculator`) and install it on your Android device (enable installation from unknown sources if prompted).
+Download the latest production `.apk` directly from the [v1.0.0 Release](https://github.com/kirkinX/Sentinel-Killswitch/releases/tag/v1.0.0):
+
+* **[Download Sentinel Direct (v1.0.0)](https://github.com/kirkinX/Sentinel-Killswitch/releases/download/v1.0.0/Sentinel-Direct-v1.0.apk)** — Minimalist emergency trigger UI.
+* **[Download Sentinel Calculator (v1.0.0)](https://github.com/kirkinX/Sentinel-Killswitch/releases/download/v1.0.0/Sentinel-Calculator-v1.0.apk)** — Stealth dark-mode calculator (`PIN+PIN=`).
+
+*(Enable installation from unknown sources on your Android device if prompted).*
 
 ### 2. Initial Setup
 Upon first launch:
