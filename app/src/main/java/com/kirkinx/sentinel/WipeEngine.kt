@@ -61,7 +61,7 @@ class WipeEngine(private val context: Context) {
             WipeStatus.SIMULATED_WIPE_TRIGGERED
         } else {
             // Destrucción criptográfica inmediata
-            dpm.wipeData(0)
+            dpm.wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE)
             WipeStatus.REAL_WIPE_TRIGGERED
         }
     }
