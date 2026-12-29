@@ -169,7 +169,12 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#F1F3F5"))
             textSize = 18f
             letterSpacing = 0.12f
+            gravity = Gravity.CENTER
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
 
         innerCircle.addView(shieldIcon)
