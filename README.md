@@ -1,6 +1,6 @@
 # Sentinel Killswitch (Android)
 
-Herramienta de código abierto para la **destrucción criptográfica de emergencia** en dispositivos Android (Android 8.0 / API 26 o superior). Diseñada por **KirkinX** para proteger información sensible ante situaciones críticas mediante el protocolo nativo `DevicePolicyManager` del sistema operativo.
+Herramienta de código abierto para el **formateo rápido y la protección de datos personales** en dispositivos Android (Android 8.0 / API 26 o superior). Diseñada por **KirkinX** exclusivamente para la autoprotección de información privada ante robo, extravío o acceso físico no autorizado, mediante el protocolo nativo `DevicePolicyManager` del sistema operativo.
 
 El proyecto compila **dos variantes independientes** desde un mismo código fuente mediante *Product Flavors*:
 
@@ -48,8 +48,9 @@ Por seguridad del sistema Android, para desinstalar la aplicación primero debes
 
 ## Exención de Responsabilidad Legal (Disclaimer)
 
-**LEA ATENTAMENTE ANTES DE INSTALAR O UTILIZAR ESTE SOFTWARE:**
+**LEA ATENTAMENTE ANTES DE DESCARGAR, INSTALAR O UTILIZAR ESTE SOFTWARE:**
 
-1. **Pérdida irreversible de datos:** El propósito explícito de este software es la eliminación permanente e irrecuperable de todos los datos, aplicaciones, configuraciones y archivos almacenados en el dispositivo.
-2. **Uso bajo su propio riesgo:** Este software se proporciona **"TAL CUAL" (AS IS)**, sin garantías de ningún tipo, expresas o implícitas. El autor y los colaboradores no asumen responsabilidad alguna por la pérdida accidental o intencional de información, daños al dispositivo o cualquier perjuicio directo o indirecto derivado de su instalación, configuración o ejecución.
-3. **Uso lícito:** El usuario es el único responsable de utilizar esta herramienta exclusivamente en dispositivos de su propiedad o bajo autorización expresa del propietario, y en estricto cumplimiento de las leyes aplicables en su jurisdicción.
+1. **Finalidad exclusiva de privacidad y formateo rápido:** Este software ha sido desarrollado únicamente como una herramienta técnica de código abierto para el formateo rápido y la protección de datos personales en dispositivos propios (por ejemplo, prevención ante robo, extravío o acceso físico no autorizado).
+2. **Prohibición de uso ilícito y deslinde por destrucción de pruebas:** Esta aplicación **NO** ha sido diseñada, promovida ni autorizada para fines ilegales, encubrimiento de delitos, obstrucción a la justicia, ocultamiento o eliminación de evidencia digital o pruebas requeridas por autoridades judiciales o policiales. Cualquier uso con tales fines contraviene el propósito del proyecto.
+3. **Neutralidad del desarrollador y responsabilidad exclusiva del usuario:** El autor y los colaboradores se limitan estrictamente a desarrollar y publicar el código fuente como una herramienta de propósito general. No tienen control, supervisión, conocimiento ni participación alguna sobre cómo terceros descargan, configuran o utilizan la aplicación. Cada usuario es el **único y exclusivo responsable**, en el ámbito civil y penal, del uso que haga de este software y del cumplimiento de las leyes vigentes en su jurisdicción.
+4. **Pérdida irreversible de datos y entrega "TAL CUAL" (AS IS):** El efecto técnico del software es la eliminación permanente e irrecuperable de todos los datos locales del dispositivo. Se proporciona **"TAL CUAL" (AS IS)**, sin garantías de ningún tipo, expresas o implícitas. El autor y los colaboradores se deslinden de toda responsabilidad por pérdida accidental o intencional de información, daños al dispositivo o cualquier perjuicio directo o indirecto derivado de su uso.
