@@ -9,7 +9,7 @@ class WipeEngine(private val context: Context) {
 
     companion object {
         // SEGURO DE PRUEBAS: Cambiar a 'false' SOLO en un teléfono desechable de pruebas
-        const val DRY_RUN = true
+        const val DRY_RUN = false
         private const val PREFS_NAME = "sentinel_secure_prefs"
         private const val KEY_PIN_HASH = "panic_pin_hash"
     }
