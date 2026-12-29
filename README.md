@@ -1,56 +1,56 @@
 # Sentinel Killswitch (Android)
 
-Herramienta de código abierto para el **formateo rápido y la protección de datos personales** en dispositivos Android (Android 8.0 / API 26 o superior). Diseñada por **KirkinX** exclusivamente para la autoprotección de información privada ante robo, extravío o acceso físico no autorizado, mediante el protocolo nativo `DevicePolicyManager` del sistema operativo.
+Open-source Android utility for **rapid device wiping and personal data protection** (Android 8.0 / API 26 and above). Built by **KirkinX** exclusively for protecting private local data in the event of theft, loss, or unauthorized physical access, leveraging Android's native `DevicePolicyManager` framework.
 
-El proyecto compila **dos variantes independientes** desde un mismo código fuente mediante *Product Flavors*:
+The repository compiles **two independent variants** from a single unified codebase using Android *Product Flavors*:
 
-1. **Sentinel Killswitch (Versión Directa):** Interfaz oscura minimalista con botón de emergencia y doble verificación de PIN.
-2. **Calculadora (Modo Sigilo):** Calculadora completamente funcional que oculta el protocolo de emergencia tras un disparador matemático secreto (`PIN + PIN =`).
-
----
-
-## Características Técnicas
-
-* **Destrucción criptográfica nativa:** Invoca `DevicePolicyManager.wipeData(WIPE_EXTERNAL_STORAGE)` para eliminar las llaves de cifrado en hardware del almacenamiento interno y ordenar el formateo de la tarjeta MicroSD externa.
-* **Cero rastros de PIN en texto plano:** El código de emergencia se almacena exclusivamente como hash **SHA-256** en almacenamiento privado local.
-* **Doble confirmación anti-errores:** Requiere confirmación explícita antes de disparar el protocolo para evitar activaciones accidentales.
-* **100% Offline:** La aplicación no solicita permisos de internet, no contiene rastreadores ni envía telemetría a servidores externos.
+1. **Sentinel Killswitch (Direct Mode):** Minimalist dark-mode interface featuring an emergency trigger button and two-step PIN verification.
+2. **Calculator (Stealth Mode):** Fully functional dark-mode calculator that conceals the emergency protocol behind a secret mathematical trigger (`PIN + PIN =`).
 
 ---
 
-## Instalación y Uso
+## Technical Architecture & Features
 
-### 1. Descarga
-Descarga el archivo `.apk` de la variante que prefieras (`Sentinel-Direct` o `Sentinel-Calculator`) e instálalo en tu dispositivo Android (habilita la instalación de fuentes desconocidas si el sistema lo solicita).
-
-### 2. Configuración inicial
-Al abrir la aplicación por primera vez:
-1. **Permiso de Administrador:** Autoriza el permiso de *Administrador del dispositivo* cuando aparezca la ventana emergente (requisito obligatorio de Android para ejecutar el borrado).
-2. **PIN Secreto:** Crea un PIN numérico de al menos 4 dígitos.
-
-### 3. Ejecución del protocolo
-* **En Sentinel (Directa):** Toca el botón circular **EMERGENCIA** e ingresa tu PIN dos veces consecutivas.
-* **En Calculadora (Sigilo):** Usa la app normalmente para cálculos diarios. Para activar el protocolo, escribe `TU_PIN+TU_PIN` y presiona `=` (ejemplo: `4821+4821=`), luego confirma en la ventana de seguridad.
-
-### 4. Desinstalación
-Por seguridad del sistema Android, para desinstalar la aplicación primero debes desactivar su permiso en:
-**Ajustes → Seguridad / Privacidad → Aplicaciones de administración de dispositivos → Sentinel Admin (Desactivar)**.
+* **Native Cryptographic Erasure:** Invokes `DevicePolicyManager.wipeData(WIPE_EXTERNAL_STORAGE)` to destroy hardware-backed encryption keys for internal storage and trigger formatting of external MicroSD cards.
+* **Zero Plaintext Credentials:** The emergency PIN is stored strictly as a local **SHA-256** hash within private app storage.
+* **Anti-Accidental Triggering:** Enforces explicit double confirmation before executing the wipe protocol.
+* **100% Offline & Zero Telemetry:** Requests no internet permissions, includes no analytics or trackers, and never transmits data to external servers.
 
 ---
 
-## Política de Privacidad y Seguridad
+## Installation & Usage
 
-* **Cero recolección de datos:** Esta aplicación no recopila, almacena en la nube ni transmite datos personales, ubicación, identificadores del dispositivo ni registros de uso.
-* **Almacenamiento interno vs. MicroSD:** En dispositivos Android 8.0+ con cifrado basado en archivos (FBE), el borrado destruye las llaves criptográficas de la memoria interna, volviendo los datos locales irrecuperables incluso ante extracción física. En tarjetas MicroSD externas **no cifradas**, el sistema ejecuta un formateo estándar; por doctrina de seguridad, se recomienda no almacenar archivos críticos en tarjetas SD sin cifrar.
-* **Respaldos en la nube:** Sentinel destruye únicamente la información almacenada localmente en el dispositivo físico. No elimina copias de seguridad sincronizadas previamente en servicios externos (Google Drive, WhatsApp Cloud, fotos en la nube, etc.).
+### 1. Download
+Download the `.apk` for your preferred variant (`Sentinel-Direct` or `Sentinel-Calculator`) and install it on your Android device (enable installation from unknown sources if prompted).
+
+### 2. Initial Setup
+Upon first launch:
+1. **Device Administrator Permission:** Grant *Device Admin* privileges when prompted (required by Android to invoke system-level cryptographic erasure).
+2. **Secret PIN:** Configure a numeric PIN of at least 4 digits.
+
+### 3. Executing the Protocol
+* **Sentinel (Direct Mode):** Tap the circular **EMERGENCIA** button and enter your PIN twice consecutively.
+* **Calculator (Stealth Mode):** Use the app normally for everyday calculations. To trigger the wipe protocol, enter `YOUR_PIN+YOUR_PIN` and press `=` (e.g., `4821+4821=`), then confirm in the security dialog.
+
+### 4. Uninstallation
+Due to Android security policies, you must revoke admin privileges before uninstalling:
+**Settings → Security / Privacy → Device Admin Apps → Sentinel Admin (Deactivate)**.
 
 ---
 
-## Exención de Responsabilidad Legal (Disclaimer)
+## Privacy & Security Policy
 
-**LEA ATENTAMENTE ANTES DE DESCARGAR, INSTALAR O UTILIZAR ESTE SOFTWARE:**
+* **Zero Data Collection:** This application does not collect, store in the cloud, or transmit any personal data, location, device identifiers, or usage logs.
+* **Internal Storage vs. MicroSD:** On Android 8.0+ devices with File-Based Encryption (FBE), the wipe destroys the hardware encryption keys for internal storage, rendering local data mathematically unrecoverable even against physical forensic extraction. For **unencrypted** external MicroSD cards, Android performs a standard format; as a security best practice, sensitive files should not be stored on unencrypted removable media.
+* **Cloud Backups:** Sentinel erases only local data stored on the physical device. It does not delete backups previously synchronized to third-party cloud services (e.g., Google Drive, WhatsApp Cloud, cloud photo libraries).
 
-1. **Finalidad exclusiva de privacidad y formateo rápido:** Este software ha sido desarrollado únicamente como una herramienta técnica de código abierto para el formateo rápido y la protección de datos personales en dispositivos propios (por ejemplo, prevención ante robo, extravío o acceso físico no autorizado).
-2. **Prohibición de uso ilícito y deslinde por destrucción de pruebas:** Esta aplicación **NO** ha sido diseñada, promovida ni autorizada para fines ilegales, encubrimiento de delitos, obstrucción a la justicia, ocultamiento o eliminación de evidencia digital o pruebas requeridas por autoridades judiciales o policiales. Cualquier uso con tales fines contraviene el propósito del proyecto.
-3. **Neutralidad del desarrollador y responsabilidad exclusiva del usuario:** El autor y los colaboradores se limitan estrictamente a desarrollar y publicar el código fuente como una herramienta de propósito general. No tienen control, supervisión, conocimiento ni participación alguna sobre cómo terceros descargan, configuran o utilizan la aplicación. Cada usuario es el **único y exclusivo responsable**, en el ámbito civil y penal, del uso que haga de este software y del cumplimiento de las leyes vigentes en su jurisdicción.
-4. **Pérdida irreversible de datos y entrega "TAL CUAL" (AS IS):** El efecto técnico del software es la eliminación permanente e irrecuperable de todos los datos locales del dispositivo. Se proporciona **"TAL CUAL" (AS IS)**, sin garantías de ningún tipo, expresas o implícitas. El autor y los colaboradores se deslinden de toda responsabilidad por pérdida accidental o intencional de información, daños al dispositivo o cualquier perjuicio directo o indirecto derivado de su uso.
+---
+
+## Legal Disclaimer
+
+**PLEASE READ CAREFULLY BEFORE DOWNLOADING, INSTALLING, OR USING THIS SOFTWARE:**
+
+1. **Intended Purpose (Privacy & Rapid Formatting):** This software is developed strictly as an open-source technical utility for rapid device formatting and the protection of personal data on user-owned devices (e.g., mitigating risks from theft, loss, or unauthorized physical access).
+2. **Prohibition of Unlawful Use & Destruction of Evidence:** This application is **NOT** designed, promoted, or authorized for unlawful activities, concealing crimes, obstructing justice, or destroying digital evidence required by law enforcement or judicial authorities. Any such use directly contradicts the intended purpose of this project.
+3. **Developer Neutrality & Sole User Liability:** The author and contributors strictly develop and publish the source code as a general-purpose software tool. They exercise no control, supervision, knowledge, or involvement over how third parties download, configure, or operate the application. Each user bears **sole and exclusive civil and criminal responsibility** for their use of this software and for complying with all applicable laws in their jurisdiction.
+4. **Irreversible Data Loss & "AS IS" Provision:** The explicit technical effect of this software is the permanent, unrecoverable deletion of all local device data. It is provided **"AS IS"**, without warranty of any kind, express or implied. The author and contributors disclaim all liability for any accidental or intentional data loss, device damage, or direct/indirect damages arising from its installation, configuration, or execution.
