@@ -15,10 +15,31 @@ android {
         versionName = "0.1.0-alpha"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    flavorDimensions += "mode"
+    productFlavors {
+        create("direct") {
+            dimension = "mode"
+            applicationIdSuffix = ".direct"
+            manifestPlaceholders["appName"] = "Sentinel Killswitch"
+            buildConfigField("boolean", "IS_CALCULATOR", "false")
+        }
+        create("calculator") {
+            dimension = "mode"
+            applicationIdSuffix = ".calc"
+            manifestPlaceholders["appName"] = "Calculadora"
+            buildConfigField("boolean", "IS_CALCULATOR", "true")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
     kotlinOptions {
         jvmTarget = "17"
     }
